@@ -12,7 +12,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -79,15 +78,26 @@ private fun VisualBridgeScreen() {
     var editingUri by remember { mutableStateOf<Uri?>(null) }
 
     val galleryPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(200)
+        ActivityResultContracts.OpenMultipleDocuments()
     ) { picked ->
-        picked.forEach { uri ->
-            if (!images.contains(uri)) {
-                images.add(uri)
-                try { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+        if (picked.isEmpty()) {
+            Toast.makeText(context, "Görsel seçilmedi.", Toast.LENGTH_SHORT).show()
+        } else {
+            picked.take(200).forEach { uri ->
+                if (!images.contains(uri)) {
+                    try {
+                        context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    } catch (_: Exception) {
+                        // Some document providers grant temporary access only.
+                    }
+                    images.add(uri)
+                }
             }
+            if (picked.size > 200) {
+                Toast.makeText(context, "En fazla 200 görsel eklendi.", Toast.LENGTH_LONG).show()
+            }
+            report = ""
         }
-        report = ""
     }
 
     var cameraUri by remember { mutableStateOf<Uri?>(null) }
@@ -161,7 +171,11 @@ private fun VisualBridgeScreen() {
             Text("1. Görseller", style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
-                    galleryPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    try {
+                        galleryPicker.launch(arrayOf("image/*"))
+                    } catch (e: Exception) {
+                        Toast.makeText(context, "Galeri açılamadı: ${e.localizedMessage ?: "Bilinmeyen hata"}", Toast.LENGTH_LONG).show()
+                    }
                 }) { Text("Galeriden seç") }
                 OutlinedButton(onClick = {
                     val file = File(context.cacheDir, "camera_${System.currentTimeMillis()}.jpg")
