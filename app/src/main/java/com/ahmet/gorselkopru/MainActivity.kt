@@ -297,9 +297,16 @@ private fun AnnotationEditor(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Text("Görseli işaretle", style = MaterialTheme.typography.titleLarge)
-                    TextButton(onClick = onDismiss) { Text("Kapat") }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Button(onClick = { onSave(marks) }) { Text("Kaydet") }
+                        TextButton(onClick = onDismiss) { Text("Kapat") }
+                    }
                 }
                 Text("Aracı seç, görsel üzerinde parmağınla çiz veya dokun.", style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -355,7 +362,6 @@ private fun AnnotationEditor(
                         Text("Temizle")
                     }
                 }
-                Button(onClick = { onSave(marks) }, modifier = Modifier.fillMaxWidth()) { Text("İşaretlemeleri kaydet") }
             }
         }
     }
